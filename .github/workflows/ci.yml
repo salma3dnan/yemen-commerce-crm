@@ -19,6 +19,7 @@ jobs:
     env:
       DATABASE_URL: postgres://riwaq_test:riwaq_test_only@127.0.0.1:55433/riwaq_commerce_test
       API_PORT: 4002
+      PORT: 3002
       ADMIN_API_KEY: playwright-test-only
       WEB_ORIGIN: http://127.0.0.1:3002
       TEST_API_URL: http://127.0.0.1:4002/api/v1

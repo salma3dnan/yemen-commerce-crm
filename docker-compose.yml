@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:18
+    container_name: yemen-commerce-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: commerce_crm
+      POSTGRES_USER: commerce_user
+      POSTGRES_PASSWORD: local_dev_password_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - commerce_crm_data:/var/lib/postgresql
+
+volumes:
+  commerce_crm_data:

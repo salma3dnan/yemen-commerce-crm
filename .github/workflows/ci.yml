@@ -1,0 +1,48 @@
+﻿name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: riwaq_test
+          POSTGRES_PASSWORD: riwaq_test_only
+          POSTGRES_DB: riwaq_commerce_test
+        ports: ["55433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U riwaq_test -d riwaq_commerce_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://riwaq_test:riwaq_test_only@127.0.0.1:55433/riwaq_commerce_test
+      API_PORT: 4002
+      ADMIN_API_KEY: playwright-test-only
+      WEB_ORIGIN: http://127.0.0.1:3002
+      TEST_API_URL: http://127.0.0.1:4002/api/v1
+      TEST_WEB_URL: http://127.0.0.1:3002
+      TEST_ADMIN_KEY: playwright-test-only
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:4002/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run api:build
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start API and web app
+        shell: bash
+        run: |
+          npm run api:start > /tmp/riwaq-api.log 2>&1 &
+          npm start > /tmp/riwaq-web.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4002/api/v1/health && curl -fsS http://127.0.0.1:3002 >/dev/null && exit 0; sleep 2; done
+          cat /tmp/riwaq-api.log /tmp/riwaq-web.log
+          exit 1
+      - run: npm run test:e2e

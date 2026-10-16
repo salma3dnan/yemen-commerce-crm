@@ -1,0 +1,25 @@
+{
+  "name": "yemen-commerce-crm",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @riwaq/web run dev",
+    "build": "npm --workspace @riwaq/web run build",
+    "start": "npm --workspace @riwaq/web run start",
+    "api:dev": "npm --workspace @riwaq/api run start:dev",
+    "api:build": "npm --workspace @riwaq/api run build",
+    "api:start": "npm --workspace @riwaq/api run start",
+    "db:up": "docker compose -f docker-compose.local.yml up -d postgres",
+    "setup:local": "npm --workspace @riwaq/api run setup:local",
+    "db:migrate": "npm --workspace @riwaq/api run migrate",
+    "db:seed": "npm --workspace @riwaq/api run seed",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

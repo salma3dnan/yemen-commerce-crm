@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: riwaq-commerce-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: riwaq_commerce
+      POSTGRES_USER: riwaq
+      POSTGRES_PASSWORD: ${RIWAQ_DB_PASSWORD:-riwaq_local_only}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - riwaq_commerce_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riwaq -d riwaq_commerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  test-postgres:
+    image: postgres:17-alpine
+    container_name: riwaq-commerce-test-postgres
+    environment:
+      POSTGRES_DB: riwaq_commerce_test
+      POSTGRES_USER: riwaq_test
+      POSTGRES_PASSWORD: riwaq_test_only
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - riwaq_commerce_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riwaq_test -d riwaq_commerce_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  riwaq_commerce_data:
+  riwaq_commerce_test_data:
